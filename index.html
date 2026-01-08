@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Clock App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Glassmorphism Container */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Analog Clock Styles */
+        .clock-circle {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 8px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-radius: 10px;
+            transition: transform 0.05s cubic-bezier(0.1, 2.7, 0.58, 1);
+        }
+
+        .hour-hand {
+            width: 6px;
+            height: 70px;
+            background: white;
+            z-index: 3;
+            margin-left: -3px;
+        }
+
+        .min-hand {
+            width: 4px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.7);
+            z-index: 2;
+            margin-left: -2px;
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 120px;
+            background: #f43f5e; /* Rose 500 */
+            z-index: 4;
+            margin-left: -1px;
+            transition: none; /* Smooth sweep */
+        }
+
+        .center-dot {
+            width: 12px;
+            height: 12px;
+            background: #f43f5e;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+        }
+
+        /* Digital Glow */
+        .glow-text {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Number indicators */
+        .number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            padding: 15px;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 640px) {
+            .clock-circle { width: 240px; height: 240px; }
+            .hour-hand { height: 50px; }
+            .min-hand { height: 80px; }
+            .second-hand { height: 95px; }
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="glass p-8 md:p-12 flex flex-col items-center gap-8 max-w-2xl w-full">
+        <!-- Judul -->
+        <div class="text-center">
+            <h1 class="text-sm uppercase tracking-[0.3em] text-slate-400 font-semibold mb-2">Waktu Lokal</h1>
+            <div id="date-text" class="text-lg text-slate-200">Kamis, 8 Januari 2026</div>
+        </div>
+
+        <!-- Analog Clock Container -->
+        <div class="clock-circle">
+            <!-- Numbers -->
+            <div class="number" style="transform: rotate(0deg)">12</div>
+            <div class="number" style="transform: rotate(90deg)"><span style="display:inline-block; transform: rotate(-90deg)">3</span></div>
+            <div class="number" style="transform: rotate(180deg)"><span style="display:inline-block; transform: rotate(-180deg)">6</span></div>
+            <div class="number" style="transform: rotate(270deg)"><span style="display:inline-block; transform: rotate(-270deg)">9</span></div>
+            
+            <div class="center-dot"></div>
+            <div id="hour-hand" class="hand hour-hand"></div>
+            <div id="min-hand" class="hand min-hand"></div>
+            <div id="second-hand" class="hand second-hand"></div>
+        </div>
+
+        <!-- Digital Clock -->
+        <div class="text-center">
+            <div id="digital-clock" class="text-6xl md:text-8xl font-extrabold tracking-tighter glow-text">
+                00:00:00
+            </div>
+            <div id="ampm" class="text-xl font-light text-slate-400 mt-2 italic">PM</div>
+        </div>
+
+        <!-- Footer Info -->
+        <div class="flex gap-4 text-xs text-slate-500 mt-4 uppercase tracking-widest">
+            <span>GMT +07:00</span>
+            <span>•</span>
+            <span>Jakarta</span>
+        </div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+
+            // 1. Digital Clock & Date
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+
+            document.getElementById('digital-clock').textContent = `${hours}:${minutes}:${seconds}`;
+            document.getElementById('ampm').textContent = ampm;
+
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date-text').textContent = now.toLocaleDateString('id-ID', options);
+
+            // 2. Analog Clock Logic
+            const secondHand = document.getElementById('second-hand');
+            const minHand = document.getElementById('min-hand');
+            const hourHand = document.getElementById('hour-hand');
+
+            const s = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const m = now.getMinutes();
+            const h = now.getHours();
+
+            // Smooth sweep for seconds
+            const sDeg = ((s + ms / 1000) / 60) * 360;
+            const mDeg = ((m + s / 60) / 60) * 360;
+            const hDeg = ((h % 12 + m / 60) / 12) * 360;
+
+            secondHand.style.transform = `rotate(${sDeg}deg)`;
+            minHand.style.transform = `rotate(${mDeg}deg)`;
+            hourHand.style.transform = `rotate(${hDeg}deg)`;
+
+            requestAnimationFrame(updateClock);
+        }
+
+        // Start the clock
+        updateClock();
+    </script>
+</body>
+</html>
